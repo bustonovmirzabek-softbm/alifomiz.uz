@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alifbomiz.uz - Konverter</title>
+<link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f19;--surface:#141c2e;--surface-hover:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#3b82f6;--border:#1e293b;--accent-border:rgba(59,130,246,.3)}
+:root[data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-hover:#f1f5f9;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent-border:rgba(37,99,235,.2)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 60px}
+.topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:32px 40px;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+h1{margin:0 0 8px;font-size:2.25rem;line-height:1.15}
+.sub{margin:0 0 24px;color:var(--muted)}
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+textarea{width:100%;min-height:190px;padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.95rem;line-height:1.6;resize:vertical}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-border)}
+.actions{margin-top:14px}
+.note{font-size:.875rem;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:0 8px 0 0;padding:9px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--accent);font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--surface-hover);border-color:var(--accent-border)}
+.docx-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+#docxFile{display:none}
+#docxDownload:disabled{opacity:.5;cursor:not-allowed}
+#docxStatus{flex-basis:100%}
+.project-info{flex-basis:100%;margin:4px 0 0;padding:18px 20px;border:2px solid var(--accent);border-radius:12px;background:var(--surface-hover);font-family:"Inter",sans-serif;font-size:1.125rem;font-weight:800;line-height:1.65}
+.project-info a{color:var(--accent);font-weight:900}
+@media(max-width:768px){main{padding:16px}section{padding:24px 20px}h1{font-size:1.75rem}.conv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="topbar" aria-label="Sahifa sozlamalari">
+<button class="btn" id="theme" type="button" aria-pressed="false">Oq rejim</button>
+<button class="btn" id="lg" type="button">Lotin</button>
+</div>
+<section>
+<h1>Kirill yoki eski lotin alifbosidagi matn yoxud .docx formatidagi hujjatlarni yangi özbek lotin alifbosiga ötkazuvchi konverter.</h1>
+<p class="sub">Kirill yoki eski lotin matnini joylang — til avtomatik aniqlanadi va yangi alifboga ögiriladi.</p>
+<div class="conv">
+<div><textarea id="in" placeholder="Matnni şu yerga yoziş: Özbekiston, şahar, çoy..."></textarea></div>
+<div><textarea id="out" readonly placeholder="Natija şu yerda chiqadi"></textarea></div>
+</div>
+<div class="actions">
+<span id="mode" class="note"></span>
+<button class="btn" id="cp" type="button">Nusxalaş</button>
+<button class="btn" id="clr" type="button">Tozalaş</button>
+</div>
+<div class="docx-tools">
+<label class="btn" for="docxFile">Word hujjatini ochish (.docx)</label>
+<input id="docxFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<button class="btn" id="docxDownload" type="button" disabled>Yangi lotindagi .docx ni yuklab olish</button>
+<span id="docxStatus" class="note" role="status" aria-live="polite"></span>
+<p class="note">Eski .doc fayllarini avval Word dasturida .docx formatida saqlang.</p>
+<div class="project-info">
+Uşbu dastur <strong>alifbomiz.uz</strong> loyihasining bir qismi hisoblanadi. Loyihada yangi özbek lotin alifbosi, milliy kompyuter va telefon klaviaturasi hamda özbek tilini raqamli texnologiyalarda qöllash masalalariga etibor qaratilgan.<br><br>
+💻 Milliy alifbo bilan tanişing.<br>
+📱 Milliy klaviaturadan foydalaniş.<br>
+<strong>Yangi alifbomiz — kelajagimiz!</strong><br>
+🌐 Saytga tashrif buying: <a href="https://alifbomiz.uz/" target="_blank" rel="noopener noreferrer">https://alifbomiz.uz/</a>
+</div>
+</div>
+</section>
+</main>
+<script src="jszip.min.js"></script>
+<script>
+(function(){
+var M={а:'a',б:'b',в:'v',г:'g',д:'d',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'ts',ч:'ç',ш:'ş',э:'e',ю:'yu',я:'ya',ё:'yo',ў:'ö',қ:'q',ғ:'ğ',ҳ:'h',ъ:'ʼ',ь:'',ы:'i',е:'e'};
+var V='аеёиоуўэюяАЕЁИОУЎЭЮЯ';
+function cyr(s){var r='',i,c,lo,m,prev,next;
+for(i=0;i<s.length;i++){c=s[i];lo=c.toLowerCase();if(!(lo in M)){r+=c;continue}
+m=M[lo];prev=s[i-1];if(lo==='е'&&(!prev||!/[А-Яа-яЁёЎўҚқҒғҲҳ]/.test(prev)||V.indexOf(prev)>-1))m='ye';
+if(lo==='ц'&&prev&&V.indexOf(prev)>-1)m='s';
+if(c!==lo&&m){next=s[i+1];if(m.length>1&&next&&next!==next.toLowerCase())m=m.toUpperCase();else m=m[0].toUpperCase()+m.slice(1)}r+=m}return r}
+function lat(s){
+s=s.replace(/([oOgG])['‘ʻ`´’ʼ]/g,function(m,c){return{o:'ö',O:'Ö',g:'ğ',G:'Ğ'}[c]});
+s=s.replace(/[sS][hH]/g,function(m){return m[0]==='s'?'ş':'Ş'});
+s=s.replace(/[cC][hH]/g,function(m){return m[0]==='c'?'ç':'Ç'});
+return s.replace(/(?<=\p{L})['‘ʻ`´’](?=\p{L})/gu,'ʼ')}
+var i=document.getElementById('in'),o=document.getElementById('out'),md=document.getElementById('mode');
+function run(){var v=i.value,k;if(!v.trim()){o.value='';k=0}else if(/[\u0400-\u04FF]/.test(v)){o.value=cyr(v);k=1}else{o.value=lat(v);k=2}md.textContent=v.trim()?['','Rejim: kirill → yangi lotin','Rejim: eski lotin → yangi lotin'][k]:''}
+i.addEventListener('input',run);
+document.getElementById('cp').onclick=function(){o.select();try{document.execCommand('copy')}catch(e){}};
+document.getElementById('clr').onclick=function(){i.value='';run()};
+
+var cy=false,theme='dark';
+try{cy=localStorage.getItem('alifbomiz-language')==='cyrl'}catch(e){}
+try{theme=localStorage.getItem('alifbomiz-theme')==='light'?'light':'dark'}catch(e){}
+var themeButton=document.getElementById('theme'),languageButton=document.getElementById('lg');
+function applyTheme(){
+document.documentElement.setAttribute('data-theme',theme);
+themeButton.textContent=theme==='dark'?(cy?'Оқ режим':'Oq rejim'):(cy?'Қора режим':'Qora rejim');
+themeButton.setAttribute('aria-pressed',theme==='dark'?'true':'false');
+try{localStorage.setItem('alifbomiz-theme',theme)}catch(e){}
+}
+function applyLanguage(){
+var h1=document.querySelector('h1'),sub=document.querySelector('.sub'),cp=document.getElementById('cp'),clr=document.getElementById('clr'),label=document.querySelector('label[for="docxFile"]'),download=document.getElementById('docxDownload'),statusText=document.querySelector('.docx-tools .note:not(#docxStatus)'),docxStatus=document.getElementById('docxStatus'),projectInfo=document.querySelector('.project-info');
+document.documentElement.lang=cy?'uz-Cyrl':'uz';
+languageButton.textContent=cy?'Lotin':'Кирилл';
+h1.textContent=cy?'Кирилл ёки эски лотин алифбосидаги матн ёхуд .docx форматидаги ҳужжатларни янги ўзбек лотин алифбосига ўтказувчи конвертер.':'Kirill yoki eski lotin alifbosidagi matn yoxud .docx formatidagi hujjatlarni yangi özbek lotin alifbosiga ötkazuvchi konverter.';
+sub.textContent=cy?'Кирилл ёки эски лотин матнини жойланг — тил автоматик аниқланади ва янги алифбога ўгирилади.':'Kirill yoki eski lotin matnini joylang — til avtomatik aniqlanadi va yangi alifboga ögiriladi.';
+i.placeholder=cy?'Матнни шу ерга ёзинг: Ўзбекистон, O‘zbekiston, шаҳар, чой...':'Matnni şu yerga yoziş: Özbekiston, şahar, çoy...';
+o.placeholder=cy?'Натижа шу ерда чиқади':'Natija şu yerda chiqadi';
+cp.textContent=cy?'Нусхалаш':'Nusxalaş';
+clr.textContent=cy?'Тозалаш':'Tozalaş';
+label.textContent=cy?'Word ҳужжатини очиш (.docx)':'Word hujjatini ochish (.docx)';
+download.textContent=cy?'Янги лотиндаги .docx ни юклаб олиш':'Yangi lotindagi .docx ni yuklab olish';
+statusText.textContent=cy?'Эски .doc файлларини аввал Word дастурида .docx форматида сақланг.':'Eski .doc fayllarini avval Word dasturida .docx formatida saqlang.';
+projectInfo.innerHTML=cy
+?'Ушбу дастур <strong>alifbomiz.uz</strong> сайти лойиҳасининг бир қисми ҳисобланади. Лойиҳада янги ўзбек лотин алифбоси, миллий компьютер ва телефон клавиатураси ҳамда ўзбек тилини рақамли технологияларда қўллаш масалаларига эътибор қаратилган.<br><br>💻 Миллий алифбо билан танишинг.<br>📱 Миллий клавиатурадан фойдаланинг.<br><strong>Янги алифбомиз — келажагимиз!</strong><br>🌐 Сайтга ташриф буюринг: <a href="https://alifbomiz.uz/" target="_blank" rel="noopener noreferrer">https://alifbomiz.uz/</a>'
+:'Uşbu dastur <strong>alifbomiz.uz</strong> sayti loyihasining bir qismi hisoblanadi. Loyihada yangi özbek lotin alifbosi, milliy kompyuter va telefon klaviaturasi hamda özbek tilini raqamli texnologiyalarda qöllash masalalariga etibor qaratilgan.<br><br>💻 Milliy alifbo bilan tanişing.<br>📱 Milliy klaviaturadan foydalaniş.<br><strong>Yangi alifbomiz — kelajagimiz!</strong><br>🌐 Saytga tashrif buying: <a href="https://alifbomiz.uz/" target="_blank" rel="noopener noreferrer">https://alifbomiz.uz/</a>';
+document.title=cy?'alifbomiz.uz - Конвертер':'alifbomiz.uz - Konverter';
+applyTheme();run();
+try{localStorage.setItem('alifbomiz-language',cy?'cyrl':'lat')}catch(e){}
+}
+languageButton.onclick=function(){cy=!cy;applyLanguage()};
+themeButton.onclick=function(){theme=theme==='dark'?'light':'dark';applyTheme()};
+applyLanguage();
+
+var docxInput=document.getElementById('docxFile'),docxDownload=document.getElementById('docxDownload'),docxStatus=document.getElementById('docxStatus'),docxResult=null,docxTask=0;
+var wordNamespace='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+function alignTextOwners(source,converted,sourceOwners){if(source===converted)return sourceOwners;var rows=[],n=source.length,m=converted.length,mapped=new Array(m),j;for(var x=0;x<=n;x++){rows[x]=new Uint32Array(m+1);if(x===0)for(j=0;j<=m;j++)rows[0][j]=j;else rows[x][0]=x}for(var x=1;x<=n;x++)for(j=1;j<=m;j++)rows[x][j]=Math.min(rows[x-1][j]+1,rows[x][j-1]+1,rows[x-1][j-1]+(source[x-1]===converted[j-1]?0:1));var x=n;j=m;while(x||j){if(x&&j&&rows[x][j]===rows[x-1][j-1]+(source[x-1]===converted[j-1]?0:1)){mapped[j-1]=sourceOwners[x-1];x--;j--}else if(j&&rows[x][j]===rows[x][j-1]+1){mapped[j-1]=sourceOwners[Math.max(0,x-1)];j--}else{x--}}return mapped}
+function convertParagraphText(nodes,converter){var source='',owners=[],x,j;for(x=0;x<nodes.length;x++){var part=nodes[x].textContent;source+=part;for(j=0;j<part.length;j++)owners.push(x)}var output=[],pattern=/[\p{L}]+(?:['‘ʻ`´’ʼ][\p{L}]+)*|[^\p{L}]+/gu,match;for(x=0;x<nodes.length;x++)output.push([]);while((match=pattern.exec(source))){var original=match[0],converted=converter(original),partOwners=owners.slice(match.index,match.index+original.length),mapped=alignTextOwners(original,converted,partOwners);for(j=0;j<converted.length;j++){if(mapped[j]===undefined)throw new Error('Unable to preserve Word text formatting');output[mapped[j]].push(converted.charAt(j))}}for(x=0;x<nodes.length;x++)nodes[x].textContent=output[x].join('')}
+function readDocx(file){return new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(reader.result)};reader.onerror=function(){reject(reader.error||new Error('Unable to read DOCX'))};reader.readAsArrayBuffer(file)})}
+function convertDocx(file,request){if(!window.JSZip)return Promise.reject(new Error('JSZip unavailable'));return readDocx(file).then(function(data){return window.JSZip.loadAsync(data)}).then(function(zip){var names=Object.keys(zip.files).filter(function(name){return /^word\/(?:document|header\d+|footer\d+|footnotes|endnotes|comments)\.xml$/.test(name)&&!zip.files[name].dir});if(names.indexOf('word/document.xml')<0)throw new Error('Document body missing');return Promise.all(names.map(function(name){return zip.file(name).async('string').then(function(xml){return{name:name,document:new DOMParser().parseFromString(xml,'application/xml')}})})).then(function(parts){if(request!==docxTask)return null;var text='',previews=[];parts.forEach(function(part){var nodes=part.document.getElementsByTagNameNS(wordNamespace,'t');for(var x=0;x<nodes.length;x++)text+=nodes[x].textContent;if(part.name==='word/document.xml'){var paragraphs=part.document.getElementsByTagNameNS(wordNamespace,'p');for(var p=0;p<paragraphs.length;p++){var t='',tn=paragraphs[p].getElementsByTagNameNS(wordNamespace,'t');for(var q=0;q<tn.length;q++)t+=tn[q].textContent;previews.push(t)}}});var isCyrillic=/[\u0400-\u04FF]/.test(text),converter=isCyrillic?cyr:lat;parts.forEach(function(part){var paragraphs=part.document.getElementsByTagNameNS(wordNamespace,'p');for(var p=0;p<paragraphs.length;p++)convertParagraphText(paragraphs[p].getElementsByTagNameNS(wordNamespace,'t'),converter)});i.value=previews.join('\n');o.value=previews.map(converter).join('\n');md.textContent=isCyrillic?(cy?'Режим: кирилл → янги лотин':'Rejim: kirill → yangi lotin'):(cy?'Режим: эски лотин → янги лотин':'Rejim: eski lotin → yangi lotin');var serializer=new XMLSerializer();parts.forEach(function(part){zip.file(part.name,serializer.serializeToString(part.document))});return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'})})}).then(function(blob){if(!blob||request!==docxTask)return;docxResult={blob:blob,name:file.name};docxDownload.disabled=false;docxStatus.textContent=cy?'Ҳужжат янги лотинга ўгирилди. Юклаб олиш мумкин.':'Hujjat yangi lotinga ögirildi. Yuklab olish mumkin.'}).catch(function(error){if(request!==docxTask)return;docxResult=null;docxDownload.disabled=true;docxStatus.textContent=cy?'Ҳужжатни ўқиб бўлмади. DOCX файл ekanини текширинг.':'Hujjatni öqib bölmadi. DOCX fayl ekanini tekşiring.';console.error(error)})}
+docxInput.addEventListener('change',function(){var file=docxInput.files&&docxInput.files[0],request=++docxTask;docxResult=null;docxDownload.disabled=true;if(!file)return;if(!/\.docx$/i.test(file.name)){docxStatus.textContent=cy?'Эски .doc файлларини .docx форматида сақланг.':'Eski .doc fayllarini .docx formatida saqlang.';return}docxStatus.textContent=cy?'Ҳужжат ўгирилмоқда...':'Hujjat ögirilmoqda...';convertDocx(file,request)});
+docxDownload.addEventListener('click',function(){if(!docxResult)return;var url=URL.createObjectURL(docxResult.blob),link=document.createElement('a');link.href=url;link.download=docxResult.name.replace(/\.docx$/i,'')+'-yangi-lotin.docx';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)});
+})();
+</script>
+</body>
+</html>
